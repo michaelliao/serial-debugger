@@ -1,6 +1,6 @@
-English | [中文](#中文)
-
 <a name="English"></a>
+
+English | [中文](#中文)
 
 # Serial Debugger
 
@@ -153,9 +153,9 @@ Released under the [GNU GPL v3](LICENSE).
 
 ---
 
-[English](#English) | 中文
-
 <a name="中文"></a>
+
+[English](#English) | 中文
 
 # 串口调试助手（Serial Debugger）
 
