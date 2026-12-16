@@ -136,7 +136,7 @@ User settings live at `%AppData%\SerialDebugger\settings.json`. They are validat
 
 | Key            | Default   | Notes                          |
 |----------------|-----------|--------------------------------|
-| `baudRate`     | `115200`  | 1200 – 921600                  |
+| `baudRate`     | `921600`  | 1200 – 921600                  |
 | `dataBits`     | `8`       | 7 or 8                         |
 | `parity`       | `None`    | None / Even / Odd / Mark       |
 | `stopBits`     | `1`       | 1 / 1.5 / 2                    |

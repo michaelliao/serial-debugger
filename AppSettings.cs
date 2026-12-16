@@ -26,7 +26,7 @@ namespace SerialDebugger
         public static readonly string[] NewLineValues = { "\r", "\n", "\r\n" };
 
         [JsonPropertyName("portName")] public string PortNameConf { get; set; } = "";
-        [JsonPropertyName("baudRate")] public string BaudRateConf { get; set; } = "115200";
+        [JsonPropertyName("baudRate")] public string BaudRateConf { get; set; } = "921600";
         [JsonPropertyName("dataBits")] public string DataBitsConf { get; set; } = "8";
         [JsonPropertyName("parity")] public string ParityConf { get; set; } = "None";
         [JsonPropertyName("stopBits")] public string StopBitsConf { get; set; } = "1";

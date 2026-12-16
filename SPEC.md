@@ -38,7 +38,7 @@ SerialDebugger stores user settings in a JSON file located at `C:\Users\{usernam
 
 | Setting Key  | Type | Default Value | UI Control            | Description |
 |--------------|------|---------------|-----------------------|-------------|
-| baudRate     | str  | "115200"      | comboBoxBaudRate      | The baud rate for serial communication (e.g., 9600, 115200). |
+| baudRate     | str  | "921600"      | comboBoxBaudRate      | The baud rate for serial communication (e.g., 9600, 115200). |
 | dataBits     | str  | "8"           | comboBoxDataBits      | The number of data bits (e.g., 7, 8). |
 | parity       | str  | "None"        | comboBoxParity        | The parity setting (e.g., None, Even, Odd). |
 | stopBits     | str  | "1"           | comboBoxStopBits      | The number of stop bits (e.g., 1, 2). |
