@@ -4,7 +4,7 @@ This file provides guidance to code agent when working with code in this reposit
 
 ## Overview
 
-Serial Debugger is a single-project WinForms app (C#, `net10.0-windows`) for sending and receiving serial port data as text or hex. `System.IO.Ports` is the only NuGet package. `SPEC.md` is the behavioral spec; `README.md` is user-facing documentation and explains the trimming setup in detail.
+Serial Debugger is a single-project WinForms app (C#, `net10.0-windows`) for sending and receiving serial port data as text or hex. `System.IO.Ports` is the only NuGet package. `SPEC.md` is the behavioral spec; `README.md` is user-facing documentation (English first, then a Chinese translation — change both halves together) and explains the trimming setup in detail.
 
 ## Commands
 
@@ -20,13 +20,13 @@ To reproduce the CI release artifact (single-file exe) locally before tagging:
 dotnet publish SerialDebugger.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=embedded -o publish
 ```
 
-Pushing a `v*` tag triggers `.github/workflows/release.yml`, which builds that single-file exe, names it `SerialDebugger-<tag>.exe`, and attaches it to a new GitHub release. CI uses .NET SDK 10.0.x; the repo has no `global.json`, so local builds use whatever SDK is installed.
+Pushing a `v*` tag triggers `.github/workflows/release.yml`, which builds that single-file exe, names it `SerialDebugger-<tag>.exe`, and attaches it to a new GitHub release. CI uses .NET SDK 10.0.x; the repo has no `global.json`, so local builds use whatever SDK is installed (SDK 11 building `net10.0-windows` is verified to work).
 
 There is no test project, linter, or analyzer config. Verification is `dotnet build`, then exercising the app via `dotnet run` — and for anything to be released, also running the published exe (see Trimming).
 
 ## Architecture
 
-One form (`MainForm.cs` + `MainForm.Designer.cs`) holds nearly all logic, backed by `AppSettings.cs` (persisted settings), `HexHelper.cs` (hex string ↔ bytes), and `SessionLogger.cs` (per-session receive log). The parts that span multiple pieces:
+One form (`MainForm.cs` + `MainForm.Designer.cs`) holds nearly all logic, backed by `AppSettings.cs` (persisted settings), `HexHelper.cs` (hex string ↔ bytes), `Crc32.cs` (CRC-32 appended to sent data when enabled), and `SessionLogger.cs` (per-session receive log). The parts that span multiple pieces:
 
 ### Threading
 
@@ -44,11 +44,11 @@ One form (`MainForm.cs` + `MainForm.Designer.cs`) holds nearly all logic, backed
 
 ### Send path
 
-`BuildPayload` depends on the active input tab: the hex tab sends exactly the `HexHelper.ParseHex` output (no newline added); the text tab encodes with the selected encoding, rewriting existing line breaks to the configured newline. Switching tabs (`OnInputTabSelected`) converts the content of the box being left into the box being entered, so the two stay in sync.
+`BuildPayload` depends on the active input tab: the hex tab sends exactly the `HexHelper.ParseHex` output (no newline added); the text tab encodes with the selected encoding, rewriting existing line breaks to the configured newline. Switching tabs (`OnInputTabSelected`) converts the content of the box being left into the box being entered, so the two stay in sync. With `addCrc` = `CRC32`, `BuildPayload` then appends a big-endian CRC-32 (`Crc32.Append`) to a non-empty payload — at send time only, so the input boxes never contain it and received data is never checked.
 
 ### Settings (`AppSettings.cs`)
 
-- Every combo box is backed by an index-aligned pair of static arrays, `XxxTexts` / `XxxValues`. The UI and the JSON file store the display text; real values come from `Array.IndexOf(Texts, text)` into `Values`. Add new values to both arrays. These arrays — not the tables in `SPEC.md`/`README.md`, which lag in places — are the source of truth.
+- Every combo box is backed by an index-aligned pair of static arrays, `XxxTexts` / `XxxValues`. The UI and the JSON file store the display text; real values come from `Array.IndexOf(Texts, text)` into `Values`. Add new values to both arrays. These arrays are the source of truth; the tables in `SPEC.md`/`README.md` mirror them and are updated along with any array change.
 - `LoadOrCreate()` runs `Validate()` and resets invalid fields to defaults. Any combo change saves immediately (`OnSettingChanged` → `Save()`), guarded by `_suspendSettingsSave` while controls are being populated programmatically.
 - Serialization uses the source-generated `AppSettingsJsonContext` instead of reflection so it survives trimming.
 - Adding a setting means: a `[JsonPropertyName]` property with a default, a `Validate()` branch, the control in the Designer, wiring in `InitializeComboItems` / `ApplySettingsToUi` / `WireEvents` / `OnSettingChanged`, and the settings tables in `README.md` and `SPEC.md`.

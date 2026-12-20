@@ -36,6 +36,12 @@ const string[] STOP_BITS_TEXTS = { "1", "1.5", "2" };
 const StopBits[] STOP_BITS_VALUES = { StopBits.One, StopBits.OnePointFive, StopBits.Two };
 ```
 
+For CRC, it will list text from `CRC_TEXTS`:
+
+```
+const string[] CRC_TEXTS = { "None", "CRC32" };
+```
+
 ### load user settings
 
 Load the user settings from a JSON file. If the file does not exist, it will create a new one with default values. The settings include port name, baud rate, data bits, parity, stop bits, text encoding, newline character, and auto break time.
@@ -52,6 +58,7 @@ SerialDebugger stores user settings in a JSON file located at `C:\Users\{usernam
 | textEncoding | str  | "UTF-8"       | comboBoxEncoding      | The text encoding for sending and receiving data (e.g., UTF-8, ASCII). |
 | newLine      | str  | "LF"          | comboBoxNewLineChar   | The newline character(s) used when sending text. Line breaks in the text input are converted to it (CR, LF, CRLF). |
 | autoBreak    | int  | 1000          | comboBoxAutoBreakInMs | The break in milliseconds between sending and receiving data. 0 ~ 10,000 |
+| addCrc       | str  | "None"        | comboBoxAddCRC        | Whether a CRC is appended to sent data. "None" (no CRC) or "CRC32" (append a 4-byte CRC-32). |
 
 When App starts, it will load the settings from the JSON file. If the file does not exist, it will create a new one with default values. 
 
@@ -97,6 +104,22 @@ If the serial port is not open, try open serial port with the settings defined i
 Before sending, input text or input hex string will be converted to bytes according to the selected text encoding and new line character(s) defined in settings.
 Sending data will be done in a background thread to avoid blocking the UI. After sending data, it will update the SentCount in the global status. 
 NOTE the input text or hex string will not be cleared after sending, user can modify the input and send again. 
+
+#### Add CRC
+
+If `addCrc` is `CRC32`, a 4-byte CRC is appended to the bytes to be sent. The CRC is computed by `Crc32.cs` (CRC-32/MPEG-2: polynomial 0x04C11DB7, initial value 0xFFFFFFFF, no reflection, no final XOR; the CRC of ASCII `123456789` is `0x0376E6E7`) over the payload bytes, and the 32-bit value is appended big-endian as the last 4 bytes:
+
+```
+payload:            48 65 6C 6C 6F
+bytes on the wire:  48 65 6C 6C 6F xx xx xx xx    (xx xx xx xx = CRC of the payload, most significant byte first)
+```
+
+- The CRC covers exactly the bytes that are sent. For text input, these are the bytes after text encoding and new line conversion.
+- It applies to both text input and hex input.
+- The CRC is only added when sending. The input text or hex string never contains the CRC, so switching tabs will not convert or duplicate it.
+- Sent data displayed in display text and display hex includes the CRC bytes. SentCount includes the CRC bytes.
+- Only sent data gets a CRC. Received data is not checked.
+- If the input is empty, nothing is sent. No CRC-only frame is sent.
 
 ### Receive Data
 

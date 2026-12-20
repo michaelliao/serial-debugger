@@ -16,6 +16,7 @@ A lightweight Windows application for debugging serial port communication. Send 
 - Dual display panes showing sent (`>>`) and received (`<<`) data side-by-side in both text and hex, timestamped to the millisecond
 - Auto-break grouping: bursts arriving within the configured interval are concatenated for readability
 - Non-blocking send/receive on background threads with thread-safe UI updates
+- Optional CRC32 on sent data — with **Add CRC** set to `CRC32`, every send ends with a 4-byte checksum; received data is never checked
 - Live `SentCount` / `ReceivedCount` status
 - Settings auto-persist to `%AppData%\\SerialDebugger\\settings.json` and reload on next launch
 - Session logs — each open-port session records the received stream to `~/.serial-debugger/` in raw and hex form; logs older than 30 days are cleaned up on startup
@@ -122,6 +123,17 @@ A debug build (`dotnet build` or `dotnet run`) does **not** trim, so it always r
 | `48656C6C6`          | `48 65 6C 6C 06` (trailing nibble = low) |
 | `48656 C6C6F`        | `48 65 06 C6 C6 0F` (whitespace splits)  |
 
+### CRC on sent data
+
+Set **Add CRC** to `CRC32` to make every send end with a 4-byte checksum. The default is `None` (no CRC).
+
+- Algorithm: CRC-32/MPEG-2 — polynomial `0x04C11DB7`, initial value `0xFFFFFFFF`, no reflection, no final XOR (see `Crc32.cs`). Reference value: `CRC32("123456789") = 0x0376E6E7`.
+- The CRC is computed over the bytes being sent — for text input, after encoding and newline conversion — and is appended **big-endian** as the last 4 bytes. It applies to both the text and hex input tabs.
+- The CRC is added at send time only. The input boxes never contain it, so switching tabs does not convert or duplicate it.
+- The sent pane and `Sent` count show what went on the wire, CRC bytes included.
+- Only outgoing data gets a CRC. Received data is displayed and logged as is; no CRC is verified.
+- Empty input still sends nothing — no CRC-only frame is sent.
+
 ## Session Logs
 
 Every time you open a port, a session log pair is reserved under `~/.serial-debugger/` (your user home directory, e.g. `C:\\Users\\you\\.serial-debugger`). The files are created when the first data is received — opening a port and closing it without any data leaves nothing behind:
@@ -147,6 +159,7 @@ User settings live at `%AppData%\\SerialDebugger\\settings.json`. They are valid
 | `textEncoding` | `UTF-8`   | ASCII / UTF-8 / UTF-16 / GBK / BIG5 / Shift JIS |
 | `newLine`      | `LF`      | CR / LF / CRLF                                  |
 | `autoBreak`    | `1000`    | 0 – 10000 ms grouping interval                  |
+| `addCrc`       | `None`    | None / CRC32 — append 4-byte CRC to sent data   |
 
 ## License
 
@@ -172,6 +185,7 @@ Released under the [GNU GPL v3](LICENSE).
 - 双显示面板：并排显示发送（`>>`）和接收（`<<`）的数据，同时提供文本和十六进制两种格式，并精确到毫秒的时间戳
 - 自动分组：在设定的时间间隔内连续到达的数据会自动合并显示，便于阅读
 - 在后台线程中执行非阻塞式收发操作，并以线程安全的方式更新 UI
+- 可选的发送 CRC32：将 **Add CRC** 设为 `CRC32` 后，每次发送的数据末尾都会附带 4 字节校验；接收的数据不做校验
 - 实时显示 `SentCount`（发送计数）和 `ReceivedCount`（接收计数）
 - 设置自动保存到 `%AppData%\\SerialDebugger\\settings.json`，并在下次启动时自动加载
 - 会话日志：每次打开串口都会记录接收到的数据流，同时保存原始格式和十六进制格式，存放在 `~/.serial-debugger/` 目录中；启动时自动清理超过 30 天的日志
@@ -278,6 +292,17 @@ Debug 构建（`dotnet build` 或 `dotnet run`）**不会执行程序集裁剪**
 | `48656C6C6`          | `48 65 6C 6C 06`（最后一个半字节作为低位） |
 | `48656 C6C6F`        | `48 65 06 C6 C6 0F`（空格会分隔输入片段） |
 
+### 发送数据的 CRC
+
+将 **Add CRC** 设为 `CRC32` 后，每次发送的数据末尾都会附带 4 字节校验。默认值为 `None`（不添加 CRC）。
+
+- 算法：CRC-32/MPEG-2——多项式 `0x04C11DB7`，初始值 `0xFFFFFFFF`，不反转，不做最终异或（见 `Crc32.cs`）。参考值：`CRC32("123456789") = 0x0376E6E7`。
+- CRC 针对实际发送的字节计算——对于文本输入，即经过编码和换行符转换之后的字节——并以**大端**（高位字节在前）作为最后 4 字节附加在数据末尾。文本输入和十六进制输入两种模式都适用。
+- CRC 只在发送时添加。输入框中从不包含 CRC，因此切换输入模式不会转换或重复添加 CRC。
+- 发送面板和 `Sent` 计数显示的是实际写入串口的字节，其中包含 CRC 字节。
+- 只有发送的数据会添加 CRC。接收的数据按原样显示和记录，不校验 CRC。
+- 输入为空时仍然不发送任何数据——不会只发送 CRC。
+
 ## 会话日志
 
 每次打开串口时，程序都会在 `~/.serial-debugger/` 目录（即当前用户的主目录，例如 `C:\\Users\\you\\.serial-debugger`）下为该会话预留一对日志文件。只有在首次收到数据时才会真正创建文件——如果打开串口后没有收到任何数据就关闭串口，则不会留下日志文件：
@@ -295,13 +320,15 @@ Debug 构建（`dotnet build` 或 `dotnet run`）**不会执行程序集裁剪**
 
 | 键名           | 默认值   | 说明                         |
 |----------------|----------|------------------------------|
+| `portName`     | `""`     | 上次选择的串口，启动时预选   |
 | `baudRate`     | `921600` | 1200 – 921600                |
-| `dataBits`     | `8`      | 7 或 8                       |
+| `dataBits`     | `8`      | 5 / 6 / 7 / 8                |
 | `parity`       | `None`   | None / Even / Odd / Mark     |
 | `stopBits`     | `1`      | 1 / 1.5 / 2                  |
 | `textEncoding` | `UTF-8`  | UTF-8 / ASCII / …            |
 | `newLine`      | `LF`     | CR / LF / CRLF                |
 | `autoBreak`    | `1000`   | 0 – 10000 毫秒的数据分组间隔 |
+| `addCrc`       | `None`   | None / CRC32（发送数据末尾附带 4 字节 CRC） |
 
 ## 许可证
 
