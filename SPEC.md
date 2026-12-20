@@ -13,7 +13,13 @@ When the App starts, it initialize combo box's dropdown list.
 For baud rate, it will list common baud rates defined as constant: 
 
 ```
-const int[] BAUD_RATE_VALUES = { 1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600};
+const int[] BAUD_RATE_VALUES = { 1200, 2400, 4800, 9600, 14400, 19200, 38400, 57600, 115200, 230400, 460800, 921600};
+```
+
+For data bits, it will list text from `DATA_BITS_TEXTS`:
+
+```
+const string[] DATA_BITS_TEXTS = { "5", "6", "7", "8" };
 ```
 
 For parity, it will list text from `PARITY_TEXTS` and get value from `PARITY_VALUES` by selected index:
@@ -32,18 +38,19 @@ const StopBits[] STOP_BITS_VALUES = { StopBits.One, StopBits.OnePointFive, StopB
 
 ### load user settings
 
-Load the user settings from a JSON file. If the file does not exist, it will create a new one with default values. The settings include baud rate, data bits, parity, stop bits, text encoding, newline character, and auto break time.
+Load the user settings from a JSON file. If the file does not exist, it will create a new one with default values. The settings include port name, baud rate, data bits, parity, stop bits, text encoding, newline character, and auto break time.
 
 SerialDebugger stores user settings in a JSON file located at `C:\Users\{username}\AppData\Roaming\SerialDebugger\settings.json`.
 
 | Setting Key  | Type | Default Value | UI Control            | Description |
 |--------------|------|---------------|-----------------------|-------------|
+| portName     | str  | ""            | comboBoxPortName      | The serial port selected last time (e.g., "COM3"). Empty until a port is selected. |
 | baudRate     | str  | "921600"      | comboBoxBaudRate      | The baud rate for serial communication (e.g., 9600, 115200). |
-| dataBits     | str  | "8"           | comboBoxDataBits      | The number of data bits (e.g., 7, 8). |
+| dataBits     | str  | "8"           | comboBoxDataBits      | The number of data bits (5, 6, 7, 8). |
 | parity       | str  | "None"        | comboBoxParity        | The parity setting (e.g., None, Even, Odd). |
 | stopBits     | str  | "1"           | comboBoxStopBits      | The number of stop bits (e.g., 1, 2). |
 | textEncoding | str  | "UTF-8"       | comboBoxEncoding      | The text encoding for sending and receiving data (e.g., UTF-8, ASCII). |
-| newLine      | str  | "LF"          | comboBoxNewLineChar   | The newline character(s) to append to sent data (e.g., CR, LF, CRLF). |
+| newLine      | str  | "LF"          | comboBoxNewLineChar   | The newline character(s) used when sending text. Line breaks in the text input are converted to it (CR, LF, CRLF). |
 | autoBreak    | int  | 1000          | comboBoxAutoBreakInMs | The break in milliseconds between sending and receiving data. 0 ~ 10,000 |
 
 When App starts, it will load the settings from the JSON file. If the file does not exist, it will create a new one with default values. 
@@ -56,7 +63,7 @@ When settings changed, it will save the current settings to the JSON file.
 
 ### Refresh serial port list
 
-When app starts or user click the "Refresh" (label `labelRefresh`), it will refresh the serial port list and display the available serial ports in the combo box.
+When app starts or user click the "Refresh" (label `labelRefresh`), it will refresh the serial port list and display the available serial ports in the combo box. When app starts, the port saved as `portName` is pre-selected if it is still available.
 
 ### Open and close serial port
 

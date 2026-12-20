@@ -85,6 +85,9 @@ namespace SerialDebugger
 
             comboBoxAutoBreakInMs.Items.Clear();
             comboBoxAutoBreakInMs.Items.AddRange(new object[] { "0", "200", "500", "1000", "2000", "5000", "10000" });
+
+            comboBoxAddCRC.Items.Clear();
+            comboBoxAddCRC.Items.AddRange(AppSettings.CrcTexts);
         }
 
         private void ApplySettingsToUi()
@@ -99,6 +102,7 @@ namespace SerialDebugger
                 comboBoxEncoding.SelectedItem = _settings.TextEncodingConf;
                 comboBoxNewLineChar.SelectedItem = _settings.NewLineConf;
                 comboBoxAutoBreakInMs.Text = _settings.AutoBreakConf.ToString();
+                comboBoxAddCRC.SelectedItem = _settings.AddCrcConf;
             }
             finally
             {
@@ -117,6 +121,7 @@ namespace SerialDebugger
             comboBoxNewLineChar.SelectedIndexChanged += (_, _) => OnSettingChanged();
             comboBoxAutoBreakInMs.TextChanged += (_, _) => OnSettingChanged();
             comboBoxAutoBreakInMs.Leave += (_, _) => OnAutoBreakLeave();
+            comboBoxAddCRC.SelectedIndexChanged += (_, _) => OnSettingChanged();
 
             buttonOpenClose.Click += (_, _) => OnOpenCloseClick();
             buttonSend.Click += async (_, _) => await OnSendAsync();
@@ -153,6 +158,7 @@ namespace SerialDebugger
             _settings.StopBitsConf = comboBoxStopBits.SelectedItem?.ToString() ?? _settings.StopBitsConf;
             _settings.TextEncodingConf = comboBoxEncoding.SelectedItem?.ToString() ?? _settings.TextEncodingConf;
             _settings.NewLineConf = comboBoxNewLineChar.SelectedItem?.ToString() ?? _settings.NewLineConf;
+            _settings.AddCrcConf = comboBoxAddCRC.SelectedItem?.ToString() ?? _settings.AddCrcConf;
 
             if (int.TryParse(comboBoxAutoBreakInMs.Text, out int br) && br >= 0 && br <= 10_000)
             {
@@ -338,13 +344,15 @@ namespace SerialDebugger
             }
         }
 
+        // An empty payload gets no CRC, so Send with empty input is still a no-op.
         private byte[] BuildPayload()
         {
-            if (tabControlInput.SelectedTab == tabPageHexInput)
-            {
-                return HexHelper.ParseHex(textBoxHexInput.Text);
-            }
-            return EncodeTextWithNewLine(textBoxTextInput.Text);
+            byte[] payload = tabControlInput.SelectedTab == tabPageHexInput
+                ? HexHelper.ParseHex(textBoxHexInput.Text)
+                : EncodeTextWithNewLine(textBoxTextInput.Text);
+            return payload.Length > 0 && _settings.AddCrcConf == AppSettings.Crc32Text
+                ? Crc32.Append(payload)
+                : payload;
         }
 
         private byte[] EncodeTextWithNewLine(string text)

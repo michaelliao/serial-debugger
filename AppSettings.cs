@@ -25,6 +25,9 @@ namespace SerialDebugger
         public static readonly string[] NewLineTexts = { "CR", "LF", "CRLF" };
         public static readonly string[] NewLineValues = { "\r", "\n", "\r\n" };
 
+        public const string Crc32Text = "CRC32";
+        public static readonly string[] CrcTexts = { "None", Crc32Text };
+
         [JsonPropertyName("portName")] public string PortNameConf { get; set; } = "";
         [JsonPropertyName("baudRate")] public string BaudRateConf { get; set; } = "921600";
         [JsonPropertyName("dataBits")] public string DataBitsConf { get; set; } = "8";
@@ -33,6 +36,7 @@ namespace SerialDebugger
         [JsonPropertyName("textEncoding")] public string TextEncodingConf { get; set; } = "UTF-8";
         [JsonPropertyName("newLine")] public string NewLineConf { get; set; } = "LF";
         [JsonPropertyName("autoBreak")] public int AutoBreakConf { get; set; } = 1000;
+        [JsonPropertyName("addCrc")] public string AddCrcConf { get; set; } = "None";
 
         private static readonly JsonTypeInfo<AppSettings> JsonTypeInfo =
             AppSettingsJsonContext.Default.AppSettings;
@@ -75,7 +79,7 @@ namespace SerialDebugger
             {
                 settings.Save();
             }
-            Debug.Print($"Loaded app settings: portName={settings.PortNameConf}, baudRate={settings.BaudRateConf}, dataBits={settings.DataBitsConf}, parity={settings.ParityConf}, stopBits={settings.StopBitsConf}, textEncoding={settings.TextEncodingConf}, newLine={settings.NewLineConf}, autoBreak={settings.AutoBreakConf}");
+            Debug.Print($"Loaded app settings: portName={settings.PortNameConf}, baudRate={settings.BaudRateConf}, dataBits={settings.DataBitsConf}, parity={settings.ParityConf}, stopBits={settings.StopBitsConf}, textEncoding={settings.TextEncodingConf}, newLine={settings.NewLineConf}, autoBreak={settings.AutoBreakConf}, addCrc={settings.AddCrcConf}");
             return settings;
         }
 
@@ -113,6 +117,10 @@ namespace SerialDebugger
             {
                 AutoBreakConf = defaults.AutoBreakConf; changed = true;
             }
+            if (Array.IndexOf(CrcTexts, AddCrcConf) < 0)
+            {
+                AddCrcConf = defaults.AddCrcConf; changed = true;
+            }
             return changed;
         }
 
@@ -121,7 +129,7 @@ namespace SerialDebugger
             string path = FilePath;
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, JsonSerializer.Serialize(this, JsonTypeInfo));
-            Debug.Print($"Stored app settings to {path}: portName={PortNameConf}, baudRate={BaudRateConf}, dataBits={DataBitsConf}, parity={ParityConf}, stopBits={StopBitsConf}, textEncoding={TextEncodingConf}, newLine={NewLineConf}, autoBreak={AutoBreakConf}");
+            Debug.Print($"Stored app settings to {path}: portName={PortNameConf}, baudRate={BaudRateConf}, dataBits={DataBitsConf}, parity={ParityConf}, stopBits={StopBitsConf}, textEncoding={TextEncodingConf}, newLine={NewLineConf}, autoBreak={AutoBreakConf}, addCrc={AddCrcConf}");
         }
 
         private static int ParseIntOrZero(string? s) =>

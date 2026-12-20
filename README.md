@@ -137,15 +137,16 @@ On startup, log files older than 30 days are deleted automatically.
 
 User settings live at `%AppData%\\SerialDebugger\\settings.json`. They are validated on load — invalid values fall back to defaults and the file is rewritten.
 
-| Key            | Default   | Notes                          |
-|----------------|-----------|--------------------------------|
-| `baudRate`     | `921600`  | 1200 – 921600                  |
-| `dataBits`     | `8`       | 7 or 8                         |
-| `parity`       | `None`    | None / Even / Odd / Mark       |
-| `stopBits`     | `1`       | 1 / 1.5 / 2                    |
-| `textEncoding` | `UTF-8`   | UTF-8 / ASCII / …              |
-| `newLine`      | `LF`      | CR / LF / CRLF                 |
-| `autoBreak`    | `1000`    | 0 – 10000 ms grouping interval |
+| Key            | Default   | Notes                                           |
+|----------------|-----------|-------------------------------------------------|
+| `portName`     | `""`      | last selected port; preselected on next launch  |
+| `baudRate`     | `921600`  | 1200 – 921600                                   |
+| `dataBits`     | `8`       | 5 / 6 / 7 / 8                                   |
+| `parity`       | `None`    | None / Even / Odd / Mark                        |
+| `stopBits`     | `1`       | 1 / 1.5 / 2                                     |
+| `textEncoding` | `UTF-8`   | ASCII / UTF-8 / UTF-16 / GBK / BIG5 / Shift JIS |
+| `newLine`      | `LF`      | CR / LF / CRLF                                  |
+| `autoBreak`    | `1000`    | 0 – 10000 ms grouping interval                  |
 
 ## License
 

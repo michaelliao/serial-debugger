@@ -30,6 +30,7 @@ namespace SerialDebugger
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             panelLeft = new Panel();
+            linkViewLogs = new LinkLabel();
             buttonOpenClose = new Button();
             groupBoxSendSetting = new GroupBox();
             labelAutoBreak = new Label();
@@ -64,7 +65,8 @@ namespace SerialDebugger
             splitContainer1 = new SplitContainer();
             textBoxDisplayText = new TextBox();
             textBoxDisplayHex = new TextBox();
-            linkViewLogs = new LinkLabel();
+            label1 = new Label();
+            comboBoxAddCRC = new ComboBox();
             panelLeft.SuspendLayout();
             groupBoxSendSetting.SuspendLayout();
             groupBoxEncoding.SuspendLayout();
@@ -93,6 +95,16 @@ namespace SerialDebugger
             panelLeft.Size = new Size(320, 678);
             panelLeft.TabIndex = 0;
             // 
+            // linkViewLogs
+            // 
+            linkViewLogs.AutoSize = true;
+            linkViewLogs.Location = new Point(18, 597);
+            linkViewLogs.Name = "linkViewLogs";
+            linkViewLogs.Size = new Size(64, 17);
+            linkViewLogs.TabIndex = 14;
+            linkViewLogs.TabStop = true;
+            linkViewLogs.Text = "View logs";
+            // 
             // buttonOpenClose
             // 
             buttonOpenClose.Location = new Point(12, 256);
@@ -104,11 +116,13 @@ namespace SerialDebugger
             // 
             // groupBoxSendSetting
             // 
+            groupBoxSendSetting.Controls.Add(comboBoxAddCRC);
+            groupBoxSendSetting.Controls.Add(label1);
             groupBoxSendSetting.Controls.Add(labelAutoBreak);
             groupBoxSendSetting.Controls.Add(comboBoxAutoBreakInMs);
             groupBoxSendSetting.Location = new Point(12, 456);
             groupBoxSendSetting.Name = "groupBoxSendSetting";
-            groupBoxSendSetting.Size = new Size(293, 83);
+            groupBoxSendSetting.Size = new Size(293, 129);
             groupBoxSendSetting.TabIndex = 12;
             groupBoxSendSetting.TabStop = false;
             groupBoxSendSetting.Text = "Send Setting";
@@ -464,15 +478,23 @@ namespace SerialDebugger
             textBoxDisplayHex.Size = new Size(463, 444);
             textBoxDisplayHex.TabIndex = 1;
             // 
-            // linkViewLogs
+            // label1
             // 
-            linkViewLogs.AutoSize = true;
-            linkViewLogs.Location = new Point(18, 551);
-            linkViewLogs.Name = "linkViewLogs";
-            linkViewLogs.Size = new Size(64, 17);
-            linkViewLogs.TabIndex = 14;
-            linkViewLogs.TabStop = true;
-            linkViewLogs.Text = "View logs";
+            label1.AutoSize = true;
+            label1.Location = new Point(6, 85);
+            label1.Name = "label1";
+            label1.Size = new Size(63, 17);
+            label1.TabIndex = 25;
+            label1.Text = "Add CRC:";
+            // 
+            // comboBoxAddCRC
+            // 
+            comboBoxAddCRC.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBoxAddCRC.FormattingEnabled = true;
+            comboBoxAddCRC.Location = new Point(131, 82);
+            comboBoxAddCRC.Name = "comboBoxAddCRC";
+            comboBoxAddCRC.Size = new Size(148, 25);
+            comboBoxAddCRC.TabIndex = 26;
             // 
             // MainForm
             // 
@@ -489,6 +511,7 @@ namespace SerialDebugger
             panelLeft.ResumeLayout(false);
             panelLeft.PerformLayout();
             groupBoxSendSetting.ResumeLayout(false);
+            groupBoxSendSetting.PerformLayout();
             groupBoxEncoding.ResumeLayout(false);
             groupBoxSerialPortSetting.ResumeLayout(false);
             panelSendArea.ResumeLayout(false);
@@ -545,5 +568,7 @@ namespace SerialDebugger
         private Button buttonOpenClose;
         private Label labelRefresh;
         private LinkLabel linkViewLogs;
+        private ComboBox comboBoxAddCRC;
+        private Label label1;
     }
 }
